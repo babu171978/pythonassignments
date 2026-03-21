@@ -1,0 +1,44 @@
+from flask import Flask, render_template, request, redirect, url_for
+import file_handler
+
+app = Flask(__name__)
+file_handler.init_file()
+
+@app.route("/")
+def index():
+    employees = file_handler.get_all()
+    return render_template("index.html", employees=employees)
+
+@app.route("/add", methods=["GET", "POST"])
+def add():
+    if request.method == "POST":
+        emp = {
+            "id": request.form["id"],
+            "name": request.form["name"],
+            "department": request.form["department"],
+            "email": request.form["email"]
+        }
+        file_handler.add_employee(emp)
+        return redirect(url_for("index"))
+    return render_template("add.html")
+
+@app.route("/update/<emp_id>", methods=["GET", "POST"])
+def update(emp_id):
+    emp = file_handler.get_by_id(emp_id)
+    if request.method == "POST":
+        new_data = {
+            "name": request.form["name"],
+            "department": request.form["department"],
+            "email": request.form["email"]
+        }
+        file_handler.update_employee(emp_id, new_data)
+        return redirect(url_for("index"))
+    return render_template("update.html", emp=emp)
+
+@app.route("/delete/<emp_id>")
+def delete(emp_id):
+    file_handler.delete_employee(emp_id)
+    return redirect(url_for("index"))
+
+if __name__ == "__main__":
+    app.run(debug=True)
