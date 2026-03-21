@@ -1,0 +1,56 @@
+import csv
+import os
+
+FILE_NAME = "employees.csv"
+
+def init_file():
+    if not os.path.exists(FILE_NAME):
+        with open(FILE_NAME, mode="w", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(["id", "name", "department", "email"])  # header row
+
+def read_data():
+    with open(FILE_NAME, mode="r") as f:
+        reader = csv.DictReader(f)
+        return list(reader)
+
+def write_data(data):
+    with open(FILE_NAME, mode="a", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(data)
+
+def add_employee(emp):
+    write_data([emp["id"], emp["name"], emp["department"], emp["email"]])
+
+def get_all():
+    return read_data()
+
+def get_by_id(emp_id):
+    employees = read_data()
+    for emp in employees:
+        if emp["id"] == emp_id:
+            return emp
+    return None
+
+def update_employee(emp_id, new_data):
+    employees = read_data()
+    updated = False
+    for emp in employees:
+        if emp["id"] == emp_id:
+            emp.update(new_data)
+            updated = True
+    if updated:
+        with open(FILE_NAME, mode="w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=["id","name","department","email"])
+            writer.writeheader()
+            writer.writerows(employees)
+    return updated
+
+def delete_employee(emp_id):
+    employees = read_data()
+    new_list = [emp for emp in employees if emp["id"] != emp_id]
+    with open(FILE_NAME, mode="w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["id","name","department","email"])
+        writer.writeheader()
+        writer.writerows(new_list)
+    return len(employees) != len(new_list)
